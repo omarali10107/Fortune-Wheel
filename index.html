@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Колесо фортуны</title>
+  <style>
+    :root {
+      --bg: #f5f5f5;
+      --surface: #ffffff;
+      --text: #222222;
+      --muted: #6b7280;
+      --primary: #1d4ed8;
+      --primary-2: #2563eb;
+      --border: #d1d5db;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Inter, system-ui, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.5;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+    }
+
+    .navbar {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .nav-links button:hover,
+    .nav-links button:focus-visible {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      outline: none;
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 32px auto 48px;
+      padding: 0 24px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(360px, 1.15fr) 0.85fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .wheel-area {
+      display: grid;
+      place-items: center;
+      min-height: 560px;
+      text-align: center;
+    }
+
+    .wheel-title {
+      margin: 0 0 20px;
+      font-size: clamp(2rem, 4vw, 3rem);
+      letter-spacing: -0.03em;
+    }
+
+    .wheel-frame {
+      display: grid;
+      place-items: center;
+      min-height: 500px;
+      position: relative;
+      padding: 40px;
+    }
+
+    .wheel-container {
+      position: relative;
+      width: 400px;
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      overflow: visible;
+    }
+
+    .wheel {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 8px solid var(--border);
+      background: #ffffff;
+      transform: rotate(0deg);
+      transform-origin: 50% 50%;
+      transform-box: fill-box;
+      transition: transform 2.8s cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+
+    .pointer {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 28px;
+      height: 26px;
+      background: var(--primary);
+      clip-path: polygon(50% 100%, 0 0, 100% 0);
+      border-radius: 6px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15);
+      z-index: 30;
+    }
+
+    .wheel-center {
+      position: absolute;
+      inset: 30%;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .wheel-center-button {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      border: 6px solid var(--border);
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--primary);
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      pointer-events: auto;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .wheel-center-button:hover,
+    .wheel-center-button:focus-visible {
+      transform: scale(1.04);
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      outline: none;
+    }
+
+    .wheel-center-button:disabled {
+      transform: none;
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .settings {
+      display: grid;
+      gap: 18px;
+    }
+
+    .setting-row {
+      display: grid;
+      gap: 10px;
+    }
+
+    .setting-row label {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .setting-row input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+    }
+
+    .setting-row.setting-header {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+
+    .segment-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    #segmentInputs {
+      display: grid;
+      gap: 12px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 20px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .button:hover,
+    .button:focus-visible {
+      transform: translateY(-1px);
+      background: var(--primary-2);
+      outline: none;
+    }
+
+    .button.secondary {
+      background: #ffffff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .button.secondary:hover,
+    .button.secondary:focus-visible {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+      padding: 0 24px 28px;
+    }
+
+    .result-modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+    }
+
+    .result-modal.active {
+      display: grid;
+    }
+
+    .result-content {
+      width: min(420px, 90vw);
+      background: var(--surface);
+      border-radius: 28px;
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+    }
+
+    .result-content h2 {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 1rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .result-content p {
+      margin: 0 0 28px;
+      font-size: clamp(2rem, 5vw, 2.5rem);
+      line-height: 1.15;
+      font-weight: 800;
+      color: var(--primary);
+      word-break: break-word;
+    }
+
+    @media (max-width: 960px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .navbar {
+        padding: 16px 18px;
+      }
+
+      main {
+        padding: 0 18px;
+      }
+
+      .nav-links {
+        justify-content: center;
+      }
+
+      .card,
+      .wheel-frame {
+        padding: 22px;
+        border-radius: 20px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .button {
+        width: 100%;
+      }
+
+      .wheel-frame {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="navbar">
+      <a class="logo" href="#home">Fortune Wheel</a>
+      <nav class="nav-links" aria-label="Главное меню">
+        <a href="/index.html">Home</a>
+        <a href="https://www.instagram.com/askrv_o/">Social Media</a>
+        <a href="https://api.whatsapp.com/send?phone=77088199749">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <div class="wheel-area card">
+        <h1 class="wheel-title">Колесо фортуны</h1>
+        <div class="wheel-frame">
+          <div class="wheel-container">
+            <div class="pointer" aria-hidden="true"></div>
+            <svg id="wheel" class="wheel" viewBox="0 0 400 400" aria-label="Колесо фортуны"></svg>
+            <div class="wheel-center">
+              <button id="spinButton" class="wheel-center-button" type="button" aria-label="Запустить колесо">FW</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="card settings">
+        <div class="setting-row">
+          <label for="wheelTitle">Название колеса</label>
+          <input id="wheelTitle" type="text" value="Колесо фортуны" />
+        </div>
+
+        <div class="setting-row setting-header">
+          <h2>Сегменты</h2>
+          <div class="segment-actions">
+            <button class="button secondary" id="addSegmentButton" type="button">Добавить</button>
+            <button class="button secondary" id="removeSegmentButton" type="button">Удалить</button>
+          </div>
+        </div>
+
+        <div id="segmentInputs"></div>
+
+        <div class="actions">
+          <button class="button" id="resetButton" type="button">Сбросить</button>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="footer">© 2026 Fortune Wheel</footer>
+
+  <div id="resultModal" class="result-modal" aria-hidden="true">
+    <div class="result-content" role="dialog" aria-modal="true" aria-labelledby="resultHeading">
+      <h2 id="resultHeading">Выпало</h2>
+      <p id="resultValue">Приз 1</p>
+      <button id="closeResultButton" class="button" type="button">Закрыть</button>
+    </div>
+  </div>
+
+  <script>
+    const wheel = document.getElementById("wheel");
+    const wheelTitle = document.querySelector(".wheel-title");
+    const wheelTitleInput = document.getElementById("wheelTitle");
+    const segmentInputsContainer = document.getElementById("segmentInputs");
+    const addSegmentButton = document.getElementById("addSegmentButton");
+    const removeSegmentButton = document.getElementById("removeSegmentButton");
+    const spinButton = document.getElementById("spinButton");
+    const resetButton = document.getElementById("resetButton");
+    const resultModal = document.getElementById("resultModal");
+    const resultValue = document.getElementById("resultValue");
+    const closeResultButton = document.getElementById("closeResultButton");
+
+    const DEFAULT_TITLE = "Колесо фортуны";
+    const DEFAULT_SEGMENTS = [
+      "Приз 1",
+      "Приз 2",
+      "Приз 3",
+      "Приз 4",
+      "Приз 5",
+      "Приз 6",
+      "Приз 7",
+      "Приз 8"
+    ];
+
+    const segmentColors = [
+      "#f59e0b",
+      "#10b981",
+      "#2563eb",
+      "#ef4444",
+      "#8b5cf6",
+      "#0ea5e9",
+      "#f97316",
+      "#22c55e",
+      "#7c3aed",
+      "#14b8a6",
+      "#c026d3",
+      "#06b6d4"
+    ];
+
+    const spinDuration = 2800;
+    const minSegments = 3;
+    const maxSegments = 16;
+
+    let currentRotation = 0;
+    let totalRotation = 0;
+    let isSpinning = false;
+    let spinTimerId = 0;
+    let segments = [...DEFAULT_SEGMENTS];
+
+    function normalizeRotation(value) {
+      return ((value % 360) + 360) % 360;
+    }
+
+    function getLabels() {
+      return segments.map((label, index) => label.trim() || `Приз ${index + 1}`);
+    }
+
+    function getPoint(angleInDegrees, radius) {
+      const angleInRadians = (angleInDegrees - 90) * (Math.PI / 180);
+      return {
+        x: 200 + radius * Math.cos(angleInRadians),
+        y: 200 + radius * Math.sin(angleInRadians)
+      };
+    }
+
+    function updateWheelTitle() {
+      wheelTitle.textContent = wheelTitleInput.value.trim() || DEFAULT_TITLE;
+    }
+
+    function buildWheel() {
+      const labels = getLabels();
+      const segmentAngle = 360 / labels.length;
+
+      wheel.innerHTML = "";
+
+      labels.forEach((label, index) => {
+        const start = getPoint(index * segmentAngle, 200);
+        const end = getPoint((index + 1) * segmentAngle, 200);
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        const d = [
+          "M 200 200",
+          `L ${start.x} ${start.y}`,
+          `A 200 200 0 ${segmentAngle > 180 ? 1 : 0} 1 ${end.x} ${end.y}`,
+          "Z"
+        ].join(" ");
+
+        path.setAttribute("d", d);
+        path.setAttribute("fill", segmentColors[index % segmentColors.length]);
+        path.setAttribute("stroke", "#ffffff");
+        path.setAttribute("stroke-width", "2");
+        wheel.appendChild(path);
+      });
+
+      labels.forEach((label, index) => {
+        const middleAngle = index * segmentAngle + segmentAngle / 2;
+        const point = getPoint(middleAngle, 128);
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        const scale = Math.max(0.64, Math.min(1, 1.08 - label.length * 0.02));
+
+        text.setAttribute("x", point.x);
+        text.setAttribute("y", point.y);
+        text.setAttribute("text-anchor", "middle");
+        text.setAttribute("dominant-baseline", "middle");
+        text.setAttribute("fill", "#1f2937");
+        text.setAttribute("font-size", String(Math.round(15 * scale)));
+        text.setAttribute("font-weight", "700");
+        text.setAttribute("pointer-events", "none");
+        text.textContent = label;
+        wheel.appendChild(text);
+      });
+    }
+
+    function renderSegmentInputs() {
+      segmentInputsContainer.innerHTML = "";
+
+      segments.forEach((label, index) => {
+        const row = document.createElement("div");
+        row.className = "setting-row";
+
+        const labelElement = document.createElement("label");
+        labelElement.setAttribute("for", `segment-${index}`);
+        labelElement.textContent = `Сегмент ${index + 1}`;
+
+        const input = document.createElement("input");
+        input.id = `segment-${index}`;
+        input.type = "text";
+        input.value = label;
+        input.addEventListener("input", (event) => {
+          segments[index] = event.target.value;
+          buildWheel();
+        });
+
+        row.appendChild(labelElement);
+        row.appendChild(input);
+        segmentInputsContainer.appendChild(row);
+      });
+    }
+
+    function updateButtons() {
+      addSegmentButton.disabled = segments.length >= maxSegments || isSpinning;
+      removeSegmentButton.disabled = segments.length <= minSegments || isSpinning;
+      spinButton.disabled = isSpinning;
+      resetButton.disabled = isSpinning && currentRotation !== 0;
+    }
+
+    function addSegment() {
+      if (segments.length >= maxSegments || isSpinning) {
+        return;
+      }
+
+      segments.push(`Приз ${segments.length + 1}`);
+      renderSegmentInputs();
+      buildWheel();
+      updateButtons();
+    }
+
+    function removeSegment() {
+      if (segments.length <= minSegments || isSpinning) {
+        return;
+      }
+
+      segments.pop();
+      renderSegmentInputs();
+      buildWheel();
+      updateButtons();
+    }
+
+    function getWinningIndex(rotationValue) {
+      const labels = getLabels();
+      const segmentAngle = 360 / labels.length;
+      const pointerAngle = (360 - normalizeRotation(rotationValue)) % 360;
+      return Math.floor(pointerAngle / segmentAngle) % labels.length;
+    }
+
+    function showResult() {
+      const labels = getLabels();
+      const winnerIndex = getWinningIndex(currentRotation);
+      resultValue.textContent = labels[winnerIndex];
+      resultModal.classList.add("active");
+      resultModal.setAttribute("aria-hidden", "false");
+    }
+
+    function hideResult() {
+      resultModal.classList.remove("active");
+      resultModal.setAttribute("aria-hidden", "true");
+    }
+
+    function spinWheel() {
+      if (isSpinning) {
+        return;
+      }
+
+      const labels = getLabels();
+      const segmentAngle = 360 / labels.length;
+      const winnerIndex = Math.floor(Math.random() * labels.length);
+      const landingPadding = Math.min(12, segmentAngle * 0.32);
+      const landingOffset = landingPadding + Math.random() * Math.max(segmentAngle - landingPadding * 2, 1);
+      const targetPointerAngle = winnerIndex * segmentAngle + landingOffset;
+      const targetRotation = (360 - targetPointerAngle) % 360;
+      const extraTurns = (Math.floor(Math.random() * 3) + 5) * 360;
+      const normalizedCurrent = currentRotation;
+      const delta = (targetRotation - normalizedCurrent + 360) % 360;
+      const finalRotation = totalRotation + extraTurns + delta;
+
+      isSpinning = true;
+      hideResult();
+      updateButtons();
+
+      wheel.style.transition = `transform ${spinDuration}ms cubic-bezier(0.2, 0.9, 0.25, 1)`;
+      wheel.style.transform = `rotate(${finalRotation}deg)`;
+      totalRotation = finalRotation;
+      currentRotation = normalizeRotation(finalRotation);
+
+      window.clearTimeout(spinTimerId);
+      spinTimerId = window.setTimeout(() => {
+        isSpinning = false;
+        updateButtons();
+        showResult();
+      }, spinDuration + 60);
+    }
+
+    function resetWheel() {
+      window.clearTimeout(spinTimerId);
+      isSpinning = false;
+      currentRotation = 0;
+      totalRotation = 0;
+      wheel.style.transition = "transform 0.45s ease";
+      wheel.style.transform = "rotate(0deg)";
+      hideResult();
+      updateButtons();
+    }
+
+    wheelTitleInput.addEventListener("input", updateWheelTitle);
+    addSegmentButton.addEventListener("click", addSegment);
+    removeSegmentButton.addEventListener("click", removeSegment);
+    spinButton.addEventListener("click", spinWheel);
+    resetButton.addEventListener("click", resetWheel);
+    closeResultButton.addEventListener("click", hideResult);
+    resultModal.addEventListener("click", (event) => {
+      if (event.target === resultModal) {
+        hideResult();
+      }
+    });
+
+    updateWheelTitle();
+    renderSegmentInputs();
+    buildWheel();
+    updateButtons();
+  </script>
+</body>
+</html>
